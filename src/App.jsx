@@ -1,5 +1,5 @@
 
-import React from 'react'
+import React, { useState } from 'react'
 
 const categories = [
   'All Stories',
@@ -14,19 +14,19 @@ const categories = [
 
 const stories = [
   {
-    category: 'NIGERIA',
+    category: 'Nigeria',
     title: 'Understanding the developments shaping Nigeria today',
     description: 'Essential context behind the issues affecting the country.',
     time: 'Top Story'
   },
   {
-    category: 'AFRICA',
+    category: 'Africa',
     title: 'The ideas and opportunities transforming Africa',
     description: 'A closer look at the people, policies and possibilities shaping the continent.',
     time: 'Africa Briefing'
   },
   {
-    category: 'WORLD',
+    category: 'World',
     title: 'The global developments worth understanding',
     description: 'Making sense of important international events and their wider implications.',
     time: 'World Briefing'
@@ -34,10 +34,28 @@ const stories = [
 ]
 
 function App() {
+  const [activeCategory, setActiveCategory] = useState('All Stories')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredStories = stories.filter((story) => {
+    const matchesCategory =
+      activeCategory === 'All Stories' ||
+      story.category === activeCategory
+
+    const matchesSearch =
+      story.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      story.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      story.category.toLowerCase().includes(searchQuery.toLowerCase())
+
+    return matchesCategory && matchesSearch
+  })
+
   return (
     <div className="app">
+
       <header className="header">
-        <a href="/" className="logo">
+        <a href="#home" className="logo">
           VEYORA<span>.</span>
         </a>
 
@@ -48,12 +66,39 @@ function App() {
           <a href="#world">World</a>
         </nav>
 
-        <button className="search">⌕</button>
+        <button
+          className="search"
+          onClick={() => setSearchOpen(!searchOpen)}
+          aria-label="Toggle search"
+        >
+          ⌕
+        </button>
       </header>
 
+      {searchOpen && (
+        <div className="search-panel">
+          <input
+            type="search"
+            placeholder="Search stories..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search stories"
+          />
+
+          <button onClick={() => {
+            setSearchQuery('')
+            setSearchOpen(false)
+          }}>
+            Close
+          </button>
+        </div>
+      )}
+
       <main id="home">
+
         <section className="hero">
           <div className="hero-content">
+
             <span className="eyebrow">
               THE WORLD. EXPLAINED. EVERY DAY.
             </span>
@@ -71,6 +116,7 @@ function App() {
             <a href="#latest" className="hero-button">
               Explore the stories →
             </a>
+
           </div>
 
           <div className="hero-side">
@@ -80,62 +126,126 @@ function App() {
         </section>
 
         <section className="categories">
+
           {categories.map((category) => (
-            <a href="#latest" key={category}>
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              style={{
+                background: activeCategory === category
+                  ? '#d9b779'
+                  : 'transparent',
+                color: activeCategory === category
+                  ? '#101827'
+                  : '#aeb8c8',
+                border: 'none',
+                padding: '8px 12px',
+                borderRadius: '3px',
+                cursor: 'pointer',
+                font: 'inherit',
+                whiteSpace: 'nowrap'
+              }}
+            >
               {category}
-            </a>
+            </button>
           ))}
+
         </section>
 
         <section className="latest" id="latest">
+
           <div className="section-heading">
             <div>
               <span className="eyebrow">STAY INFORMED</span>
               <h2>Stories that matter.</h2>
             </div>
-            <span className="section-note">THE VEYORA EDITION</span>
+
+            <span className="section-note">
+              THE VEYORA EDITION
+            </span>
           </div>
 
           <div className="story-grid">
-            {stories.map((story, index) => (
-              <article className="story-card" key={story.category}>
-                <div className={`story-visual visual-${index + 1}`}>
-                  <span>0{index + 1}</span>
-                </div>
 
-                <div className="story-info">
-                  <span className="story-category">
-                    {story.category}
-                  </span>
+            {filteredStories.length > 0 ? (
 
-                  <h3>{story.title}</h3>
+              filteredStories.map((story, index) => (
+                <article
+                  className="story-card"
+                  key={story.category}
+                  id={story.category.toLowerCase()}
+                >
 
-                  <p>{story.description}</p>
+                  <div className={`story-visual visual-${stories.indexOf(story) + 1}`}>
+                    <span>
+                      0{stories.indexOf(story) + 1}
+                    </span>
+                  </div>
 
-                  <span className="story-time">{story.time}</span>
-                </div>
-              </article>
-            ))}
+                  <div className="story-info">
+
+                    <span className="story-category">
+                      {story.category.toUpperCase()}
+                    </span>
+
+                    <h3>{story.title}</h3>
+
+                    <p>{story.description}</p>
+
+                    <span className="story-time">
+                      {story.time}
+                    </span>
+
+                  </div>
+
+                </article>
+              ))
+
+            ) : (
+
+              <p style={{
+                color: '#98a5b7',
+                padding: '25px 0',
+                gridColumn: '1 / -1'
+              }}>
+                No stories found. Try another category or search.
+              </p>
+
+            )}
+
           </div>
+
         </section>
 
         <section className="newsletter">
-          <span className="eyebrow">THE WORLD, IN PERSPECTIVE</span>
+
+          <span className="eyebrow">
+            THE WORLD, IN PERSPECTIVE
+          </span>
+
           <h2>Knowledge changes everything.</h2>
+
           <p>
             Discover the stories behind the headlines.
             Welcome to a more informed world.
           </p>
+
         </section>
+
       </main>
 
       <footer>
-        <a href="/" className="logo">
+
+        <a href="#home" className="logo">
           VEYORA<span>.</span>
         </a>
+
         <p>The world. Explained. Every day.</p>
+
         <span>© 2026 VEYORA</span>
+
       </footer>
+
     </div>
   )
 }
