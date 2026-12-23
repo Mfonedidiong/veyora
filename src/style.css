@@ -425,3 +425,70 @@ footer > span {
     text-align: center;
   }
 }
+
+/* VEYORA SEARCH PANEL */
+
+.search-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 8%;
+  background: #111c2e;
+  border-bottom: 1px solid #d9b77940;
+}
+
+.search-panel input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #ffffff25;
+  outline: none;
+  background: #0b1220;
+  color: #f4f5f8;
+  font: inherit;
+  font-size: 14px;
+}
+
+.search-panel input:focus {
+  border-color: #d9b779;
+}
+
+.search-panel input::placeholder {
+  color: #98a5b7;
+}
+
+.search-panel button {
+  padding: 14px 20px;
+  border: 1px solid #d9b779;
+  background: transparent;
+  color: #d9b779;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.search-panel button:hover {
+  background: #d9b779;
+  color: #101827;
+}
+
+.categories button {
+  transition: .3s;
+}
+
+.categories button:hover {
+  color: #d9b779 !important;
+}
+
+@media (max-width: 560px) {
+  .search-panel {
+    padding: 15px 5%;
+  }
+
+  .search-panel input {
+    padding: 12px;
+  }
+
+  .search-panel button {
+    padding: 12px 15px;
+  }
+}
