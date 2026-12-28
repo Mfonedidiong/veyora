@@ -65,10 +65,12 @@ function App() {
       activeCategory === 'All Stories' ||
       story.category === activeCategory
 
+    const query = searchQuery.toLowerCase().trim()
+
     const matchesSearch =
-      story.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      story.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      story.category.toLowerCase().includes(searchQuery.toLowerCase())
+      story.title.toLowerCase().includes(query) ||
+      story.description.toLowerCase().includes(query) ||
+      story.category.toLowerCase().includes(query)
 
     return matchesCategory && matchesSearch
   })
@@ -77,6 +79,7 @@ function App() {
     setSelectedStory(null)
     setActiveCategory(category)
     setSearchOpen(false)
+    setSearchQuery('')
 
     setTimeout(() => {
       document.getElementById('latest')?.scrollIntoView({
@@ -91,18 +94,34 @@ function App() {
     setSearchQuery('')
     setSearchOpen(false)
 
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
   }
 
   const openStory = (story) => {
     setSelectedStory(story)
     setSearchOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
   }
 
   const closeStory = () => {
     setSelectedStory(null)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
+  }
+
+  const toggleSearch = () => {
+    setSelectedStory(null)
+    setSearchOpen((previous) => !previous)
   }
 
   return (
@@ -119,7 +138,9 @@ function App() {
         </a>
 
         <nav>
-          <a href="#home" onClick={goHome}>Home</a>
+          <a href="#home" onClick={goHome}>
+            Home
+          </a>
 
           <a
             href="#latest"
@@ -145,11 +166,9 @@ function App() {
 
         <button
           className="search"
-          onClick={() => {
-            setSelectedStory(null)
-            setSearchOpen(!searchOpen)
-          }}
+          onClick={toggleSearch}
           aria-label="Toggle search"
+          aria-expanded={searchOpen}
         >
           ⌕
         </button>
@@ -280,9 +299,12 @@ function App() {
               <button
                 key={category}
                 className={
-                  activeCategory === category ? 'category-active' : ''
+                  activeCategory === category
+                    ? 'category-active'
+                    : ''
                 }
                 onClick={() => goToCategory(category)}
+                aria-pressed={activeCategory === category}
               >
                 {category}
               </button>
@@ -366,12 +388,15 @@ function App() {
                 <div className="no-stories">
 
                   <h3>
-                    More {activeCategory} coverage is coming.
+                    {searchQuery
+                      ? 'No matching stories found.'
+                      : `More ${activeCategory} coverage is coming.`}
                   </h3>
 
                   <p>
-                    VEYORA is preparing more stories for this section.
-                    Check back as our coverage expands.
+                    {searchQuery
+                      ? 'Try another search or explore all available stories.'
+                      : 'VEYORA is preparing more stories for this section. Check back as our coverage expands.'}
                   </p>
 
                   <button
