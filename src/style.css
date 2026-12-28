@@ -708,3 +708,190 @@ footer > span {
     line-height: 1.9;
   }
 }
+
+/* =========================================
+   VEYORA — OFFICIAL REFINED LAVENDER THEME
+   ========================================= */
+
+:root {
+  --background: #F8F5FC;
+  --surface: #FFFFFF;
+  --navy: #211638;
+  --blue: #54258E;
+  --royal: #8B55D7;
+  --sky: #B99AE8;
+  --gold: #E9DDF8;
+  --muted: #776B88;
+  --border: #E5D9F0;
+  --light-blue: #F0E8F9;
+
+  color: #211638;
+  background: #F8F5FC;
+}
+
+body {
+  background: #F8F5FC;
+  color: #211638;
+}
+
+.header {
+  background: #211638;
+  border-bottom-color: #ffffff20;
+}
+
+.header nav a:hover {
+  color: #C9A9F4;
+}
+
+.search:hover {
+  background: #8B55D7;
+  color: #FFFFFF;
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 80% 30%, #B99AE855, transparent 35%),
+    linear-gradient(120deg, #211638, #54258E 65%, #8B55D7);
+}
+
+.hero::before {
+  background-image:
+    linear-gradient(#ffffff09 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+}
+
+.hero h1 span,
+.eyebrow {
+  color: #D8BDFB;
+}
+
+.hero-button {
+  background: #8B55D7;
+  color: #FFFFFF;
+}
+
+.hero-button:hover {
+  background: #E9DDF8;
+  color: #211638;
+}
+
+.hero-mark {
+  border-color: #D8BDFB80;
+  box-shadow: 0 0 80px #B99AE830;
+}
+
+.categories {
+  background: #F0E8F9;
+  border-bottom-color: #E5D9F0;
+  scrollbar-color: #B99AE8 transparent;
+}
+
+.categories button:hover {
+  color: #54258E !important;
+  background: #E9DDF8 !important;
+}
+
+.story-card {
+  background: #FFFFFF;
+  border-color: #E5D9F0;
+}
+
+.story-card:hover {
+  border-color: #B99AE8;
+  box-shadow: 0 12px 30px #21163818;
+}
+
+.story-visual,
+.visual-2,
+.visual-3 {
+  background:
+    radial-gradient(circle at 75% 25%, #ffffff90, transparent 35%),
+    linear-gradient(135deg, #E9DDF8, #B99AE8);
+}
+
+.story-visual span {
+  color: #54258E90;
+}
+
+.newsletter {
+  background:
+    radial-gradient(circle at 80% 20%, #B99AE855, transparent 35%),
+    linear-gradient(120deg, #E9DDF8, #F8F5FC);
+  border-color: #E5D9F0;
+}
+
+footer {
+  background: #211638;
+  border-top-color: #ffffff20;
+}
+
+.search-panel {
+  background: #F0E8F9;
+  border-bottom-color: #E5D9F0;
+}
+
+.search-panel input {
+  background: #FFFFFF;
+  color: #211638;
+  border-color: #E5D9F0;
+}
+
+.search-panel input:focus {
+  border-color: #8B55D7;
+}
+
+.search-panel button {
+  background: #54258E;
+  border-color: #54258E;
+}
+
+.search-panel button:hover {
+  background: #211638;
+  border-color: #211638;
+}
+
+.read-more {
+  color: #54258E;
+  border-color: #8B55D7;
+}
+
+.read-more:hover {
+  background: #54258E;
+  color: #FFFFFF;
+}
+
+.article-header {
+  background:
+    radial-gradient(circle at 85% 20%, #B99AE855, transparent 35%),
+    linear-gradient(120deg, #E9DDF8, #F8F5FC);
+  border-bottom-color: #E5D9F0;
+}
+
+.article-visual {
+  background:
+    radial-gradient(circle at center, #ffffffa0, transparent 45%),
+    linear-gradient(135deg, #E9DDF8, #F0E8F9);
+  border-color: #E5D9F0;
+}
+
+.article-visual span {
+  color: #54258E;
+}
+
+.article-content > p {
+  color: #554967;
+}
+
+.article-end {
+  border-top-color: #E5D9F0;
+}
+
+.article-end > span {
+  color: #54258E;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline-color: #8B55D7;
+}
