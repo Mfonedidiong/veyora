@@ -73,8 +73,30 @@ function App() {
     return matchesCategory && matchesSearch
   })
 
+  const goToCategory = (category) => {
+    setSelectedStory(null)
+    setActiveCategory(category)
+    setSearchOpen(false)
+
+    setTimeout(() => {
+      document.getElementById('latest')?.scrollIntoView({
+        behavior: 'smooth'
+      })
+    }, 50)
+  }
+
+  const goHome = () => {
+    setSelectedStory(null)
+    setActiveCategory('All Stories')
+    setSearchQuery('')
+    setSearchOpen(false)
+
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const openStory = (story) => {
     setSelectedStory(story)
+    setSearchOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -87,19 +109,38 @@ function App() {
     <div className="app">
 
       <header className="header">
+
         <a
           href="#home"
           className="logo"
-          onClick={closeStory}
+          onClick={goHome}
         >
           VEYORA<span>.</span>
         </a>
 
         <nav>
-          <a href="#home" onClick={closeStory}>Home</a>
-          <a href="#latest" onClick={closeStory}>Latest</a>
-          <a href="#africa" onClick={closeStory}>Africa</a>
-          <a href="#world" onClick={closeStory}>World</a>
+          <a href="#home" onClick={goHome}>Home</a>
+
+          <a
+            href="#latest"
+            onClick={() => goToCategory('All Stories')}
+          >
+            Latest
+          </a>
+
+          <a
+            href="#latest"
+            onClick={() => goToCategory('Africa')}
+          >
+            Africa
+          </a>
+
+          <a
+            href="#latest"
+            onClick={() => goToCategory('World')}
+          >
+            World
+          </a>
         </nav>
 
         <button
@@ -112,10 +153,13 @@ function App() {
         >
           ⌕
         </button>
+
       </header>
 
       {!selectedStory && searchOpen && (
+
         <div className="search-panel">
+
           <input
             type="search"
             placeholder="Search stories..."
@@ -124,13 +168,17 @@ function App() {
             aria-label="Search stories"
           />
 
-          <button onClick={() => {
-            setSearchQuery('')
-            setSearchOpen(false)
-          }}>
+          <button
+            onClick={() => {
+              setSearchQuery('')
+              setSearchOpen(false)
+            }}
+          >
             Close
           </button>
+
         </div>
+
       )}
 
       {selectedStory ? (
@@ -171,13 +219,16 @@ function App() {
             ))}
 
             <div className="article-end">
+
               <span>END OF ARTICLE</span>
+
               <button
                 className="hero-button"
                 onClick={closeStory}
               >
                 ← Back to all stories
               </button>
+
             </div>
 
           </article>
@@ -189,6 +240,7 @@ function App() {
         <main id="home">
 
           <section className="hero">
+
             <div className="hero-content">
 
               <span className="eyebrow">
@@ -212,34 +264,29 @@ function App() {
             </div>
 
             <div className="hero-side">
+
               <div className="hero-mark">V</div>
+
               <p>INFORMATION WITH PURPOSE.</p>
+
             </div>
+
           </section>
 
           <section className="categories">
 
             {categories.map((category) => (
+
               <button
                 key={category}
-                onClick={() => setActiveCategory(category)}
-                style={{
-                  background: activeCategory === category
-                    ? '#d9b779'
-                    : 'transparent',
-                  color: activeCategory === category
-                    ? '#101827'
-                    : '#aeb8c8',
-                  border: 'none',
-                  padding: '8px 12px',
-                  borderRadius: '3px',
-                  cursor: 'pointer',
-                  font: 'inherit',
-                  whiteSpace: 'nowrap'
-                }}
+                className={
+                  activeCategory === category ? 'category-active' : ''
+                }
+                onClick={() => goToCategory(category)}
               >
                 {category}
               </button>
+
             ))}
 
           </section>
@@ -247,14 +294,25 @@ function App() {
           <section className="latest" id="latest">
 
             <div className="section-heading">
+
               <div>
-                <span className="eyebrow">STAY INFORMED</span>
-                <h2>Stories that matter.</h2>
+
+                <span className="eyebrow">
+                  STAY INFORMED
+                </span>
+
+                <h2>
+                  {activeCategory === 'All Stories'
+                    ? 'Stories that matter.'
+                    : `${activeCategory} Stories.`}
+                </h2>
+
               </div>
 
               <span className="section-note">
                 THE VEYORA EDITION
               </span>
+
             </div>
 
             <div className="story-grid">
@@ -262,16 +320,18 @@ function App() {
               {filteredStories.length > 0 ? (
 
                 filteredStories.map((story) => (
+
                   <article
                     className="story-card"
                     key={story.id}
-                    id={story.category.toLowerCase()}
                   >
 
                     <div className={`story-visual visual-${story.id}`}>
+
                       <span>
                         0{story.id}
                       </span>
+
                     </div>
 
                     <div className="story-info">
@@ -298,17 +358,30 @@ function App() {
                     </div>
 
                   </article>
+
                 ))
 
               ) : (
 
-                <p style={{
-                  color: '#98a5b7',
-                  padding: '25px 0',
-                  gridColumn: '1 / -1'
-                }}>
-                  No stories found. Try another category or search.
-                </p>
+                <div className="no-stories">
+
+                  <h3>
+                    More {activeCategory} coverage is coming.
+                  </h3>
+
+                  <p>
+                    VEYORA is preparing more stories for this section.
+                    Check back as our coverage expands.
+                  </p>
+
+                  <button
+                    className="read-more"
+                    onClick={() => goToCategory('All Stories')}
+                  >
+                    Explore all stories →
+                  </button>
+
+                </div>
 
               )}
 
@@ -340,7 +413,7 @@ function App() {
         <a
           href="#home"
           className="logo"
-          onClick={closeStory}
+          onClick={goHome}
         >
           VEYORA<span>.</span>
         </a>
