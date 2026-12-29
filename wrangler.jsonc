@@ -1,12 +1,21 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "veyora",
-  "main": "./worker/index.js",
-  "compatibility_date": "2026-12-29",
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  }
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "veyora",
+	"main": "./worker/index.js",
+	"compatibility_date": "2026-12-29",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "veyora_db",
+			"database_name": "veyora-db",
+			"database_id": "5284ca34-665c-4747-9f1d-00101caed6f2"
+		}
+	]
 }
