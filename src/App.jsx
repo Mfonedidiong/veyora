@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+
+import React, { useEffect, useState } from 'react'
 
 const categories = [
   'All Stories',
@@ -6,52 +7,77 @@ const categories = [
   'Africa',
   'World',
   'Business',
+  'Sports',
+  'Entertainment',
   'Technology',
   'Politics',
-  'Science'
+  'Science',
+  'Education',
+  'Environment'
 ]
 
-const stories = [
-  {
-    id: 1,
-    category: 'Nigeria',
-    title: 'Understanding the developments shaping Nigeria today',
-    description: 'Essential context behind the issues affecting the country.',
-    time: 'Top Story',
-    content: [
-      'Nigeria is a country shaped by changing economic conditions, public decisions, innovation and the everyday experiences of its people.',
-      'Understanding these developments requires looking beyond headlines. Economic policies, education, infrastructure, security and technology all influence how communities and businesses experience change.',
-      'For citizens, the important question is not only what has happened, but why it matters and what could happen next.',
-      'At VEYORA, our goal is to explain important developments clearly, provide useful context and help readers understand the issues shaping the country.'
-    ]
-  },
-  {
-    id: 2,
-    category: 'Africa',
-    title: 'The ideas and opportunities transforming Africa',
-    description: 'A closer look at the people, policies and possibilities shaping the continent.',
-    time: 'Africa Briefing',
-    content: [
-      'Across Africa, new ideas, businesses and technologies are creating opportunities and changing how communities approach development.',
-      'From digital innovation to agriculture, education and infrastructure, the continent has a wide range of emerging possibilities.',
-      'However, progress also depends on addressing challenges such as access to finance, reliable infrastructure and quality education.',
-      'Understanding Africa means recognising both its opportunities and the issues that will influence its future.'
-    ]
-  },
-  {
-    id: 3,
-    category: 'World',
-    title: 'The global developments worth understanding',
-    description: 'Making sense of important international events and their wider implications.',
-    time: 'World Briefing',
-    content: [
-      'Events in one part of the world can have consequences far beyond national borders.',
-      'International trade, diplomacy, technology, climate and economic decisions influence countries and communities in different ways.',
-      'Understanding global developments requires examining their background, the people involved and the possible consequences.',
-      'VEYORA aims to make these complex subjects easier to understand through clear explanations and meaningful context.'
-    ]
+const categoryFilters = {
+  Nigeria: (story) =>
+    story.region?.toLowerCase() === 'nigeria' ||
+    story.country?.toLowerCase() === 'nigeria',
+
+  Africa: (story) =>
+    story.category_slug === 'africa' ||
+    story.region?.toLowerCase() === 'africa',
+
+  World: (story) =>
+    story.category_slug === 'world-news' ||
+    story.region?.toLowerCase() === 'world' ||
+    story.region?.toLowerCase() === 'international',
+
+  Business: (story) =>
+    story.category_slug === 'business-economy',
+
+  Sports: (story) =>
+    story.category_slug === 'sports',
+
+  Entertainment: (story) =>
+    story.category_slug === 'entertainment',
+
+  Technology: (story) =>
+    story.category_slug === 'technology',
+
+  Politics: (story) =>
+    story.category_slug === 'politics-governance',
+
+  Science: (story) =>
+    story.category_slug === 'science-health',
+
+  Education: (story) =>
+    story.category_slug === 'education',
+
+  Environment: (story) =>
+    story.category_slug === 'environment-climate'
+}
+
+const categoryLabels = {
+  'Politics & Governance': 'Politics',
+  'Business & Economy': 'Business',
+  'World News': 'World',
+  'Science & Health': 'Science',
+  'Environment & Climate': 'Environment'
+}
+
+function formatStoryDate(date) {
+  if (!date) return 'Latest Update'
+
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Latest Update'
   }
-]
+
+  return parsedDate.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
+}
 
 function App() {
   const [activeCategory, setActiveCategory] = useState('All Stories')
@@ -59,10 +85,68 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedStory, setSelectedStory] = useState(null)
 
+  const [stories, setStories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  // Retrieve published and verified stories from VEYORA's API
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function fetchStories() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await fetch('/api/articles?limit=50', {
+          signal: controller.signal
+        })
+
+        if (!response.ok) {
+          throw new Error('Unable to retrieve VEYORA stories.')
+        }
+
+        const data = await response.json()
+
+        if (!data.success || !Array.isArray(data.articles)) {
+          throw new Error('The news service returned an invalid response.')
+        }
+
+        const formattedStories = data.articles.map((article) => ({
+          ...article,
+          category:
+            categoryLabels[article.category] || article.category,
+          description: article.summary || '',
+          content: article.body
+            ? article.body.split(/\n{2,}/).map((paragraph) => paragraph.trim()).filter(Boolean)
+            : [article.summary || 'More information will be available soon.'],
+          time: formatStoryDate(
+            article.first_published_at || article.last_updated_at
+          )
+        }))
+
+        setStories(formattedStories)
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('VEYORA news error:', err)
+          setError('We could not load the latest stories. Please try again.')
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchStories()
+
+    return () => controller.abort()
+  }, [])
+
   const filteredStories = stories.filter((story) => {
     const matchesCategory =
       activeCategory === 'All Stories' ||
-      story.category === activeCategory
+      categoryFilters[activeCategory]?.(story) === true
 
     const query = searchQuery.toLowerCase().trim()
 
@@ -351,7 +435,28 @@ function App() {
 
             <div className="story-grid">
 
-              {filteredStories.length > 0 ? (
+              {loading ? (
+
+                <div className="no-stories">
+                  <h3>Loading the latest stories...</h3>
+                  <p>Connecting to the VEYORA news service.</p>
+                </div>
+
+              ) : error ? (
+
+                <div className="no-stories">
+                  <h3>Stories temporarily unavailable.</h3>
+                  <p>{error}</p>
+
+                  <button
+                    className="read-more"
+                    onClick={() => window.location.reload()}
+                  >
+                    Try again →
+                  </button>
+                </div>
+
+              ) : filteredStories.length > 0 ? (
 
                 filteredStories.map((story) => (
 
@@ -363,7 +468,7 @@ function App() {
                     <div className={`story-visual visual-${story.id}`}>
 
                       <span>
-                        0{story.id}
+                        {String(story.id).padStart(2, '0')}
                       </span>
 
                     </div>
@@ -402,13 +507,17 @@ function App() {
                   <h3>
                     {searchQuery
                       ? 'No matching stories found.'
-                      : `More ${activeCategory} coverage is coming.`}
+                      : stories.length === 0
+                        ? 'Our newsroom is preparing its first stories.'
+                        : `More ${activeCategory} coverage is coming.`}
                   </h3>
 
                   <p>
                     {searchQuery
                       ? 'Try another search or explore all available stories.'
-                      : 'VEYORA is preparing more stories for this section. Check back as our coverage expands.'}
+                      : stories.length === 0
+                        ? 'VEYORA publishes stories that meet its verification standards. Please check back as our coverage grows.'
+                        : 'There are currently no published stories in this section. Check back as our coverage expands.'}
                   </p>
 
                   <button
